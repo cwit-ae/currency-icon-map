@@ -15,8 +15,12 @@
 </p>
 
 <p align="center">
-  One call returns the right icon name for all four libraries at once. 184 currencies (every active ISO 4217 entry plus major crypto). Optional React adapters render real components.<br/>
+  One call returns the right icon name for all four libraries at once. 186 currencies (every active ISO 4217 entry plus major crypto). Optional React adapters render real components.<br/>
   Zero runtime dependencies. Fully offline. Icon libraries stay optional and are never bundled.
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cwit-ae/currency-icon-map/main/assets/demo.gif" width="830" alt="currency-icon-map demo: typing quid shows a pound icon; six ways to write euro all give one euro icon; one call returns icons for Lucide, Tabler, Font Awesome and Heroicons; and an unknown query like banana still gets a coins icon." />
 </p>
 
 <p align="center">
@@ -308,13 +312,15 @@ Each adapter also exports name/definition helpers: `getLucideIcon` /
 `getFontAwesomeIconDefinition` / `getFontAwesomeIconName`, and `getHeroIcon` /
 `getHeroIconName`.
 
-> **⚠️ Bundle size:** the adapters resolve components by name from the icon
-> library's full namespace (`import * as Icons`), so most bundlers **cannot
-> tree-shake** them — importing an adapter can pull in a large share of the icon
-> package. They're built for convenience (prototypes, internal tools,
-> server-rendered apps). For a size-sensitive client bundle, skip the adapter
-> and use the headless `resolveIconName` with your own explicit imports so the
-> bundler keeps only the icons you use:
+> **Bundle size:** each adapter references only the icons a currency can resolve
+> to, so bundlers that tree-shake ES modules leave out the rest of the icon
+> library. Measured with esbuild and current library versions (minified +
+> gzipped, React excluded, including the ~13 kB core): Lucide ~15 kB, Tabler
+> ~17 kB, Heroicons ~18 kB, and Font Awesome ~44 kB (which includes its React
+> renderer). Heroicons needs 2.0.18 or later for this; with 2.0.14–2.0.17 the
+> adapter works, but bundles can include the whole library. CommonJS `require()`
+> can't be tree-shaken and still loads the whole library. To bundle even fewer
+> icons, use the headless `resolveIconName` with your own imports:
 >
 > ```tsx
 > import { resolveIconName } from "currency-icon-map";
@@ -336,7 +342,7 @@ A query is tried against each index in turn; the first hit wins:
 4. **ISO 3166-1 alpha-2 country code** — `"US"`, `"jp"`
 5. **Currency name** — `"us dollar"`, `"euro"` (accent/case/space-insensitive)
 6. **Alias / nickname** — `"buck"`, `"quid"`
-7. **Country name** — `"united states"`, `"japan"`
+7. **Country name** — `"united states"`, `"japan"`, `"uk"`
 
 No match → `matched: false`, `matchType: "default"`, and the default icons.
 
@@ -348,14 +354,14 @@ USD rather than being mistaken for a country.
 
 ## Icon Coverage
 
-All 184 currencies map to *some* icon in every library. The number with a
+All 186 currencies map to *some* icon in every library. The number with a
 **dedicated or symbol-specific** icon (rather than the generic coin/banknote
 fallback) varies by how rich each library's currency set is:
 
 | Library | Currencies with a specific icon | Distinct icons used | Generic fallback | Default (unmatched) |
 | ------- | ------------------------------: | ------------------: | ---------------- | ------------------- |
-| **Tabler** | 111 | 56 | `coin` | `coins` |
-| **Font Awesome** | 89 | 30 | `coins` | `coins` |
+| **Tabler** | 112 | 56 | `coin` | `coins` |
+| **Font Awesome** | 90 | 30 | `coins` | `coins` |
 | **Lucide** | 52 | 9 | `coins` | `coins` |
 | **Heroicons** | 50 | 7 | `banknotes` | `banknotes` |
 
@@ -418,11 +424,15 @@ configuration on top of an existing instance.
 
 ## Supported Currencies
 
-- **All 179 active ISO 4217 currencies**, including precious-metal and fund codes
+- **All 178 active ISO 4217 currencies** (as of the list published on
+  2026-09-17), including precious-metal and fund codes
   (`XAU` gold, `XAG` silver, `XDR` SDR) which carry no symbol or country and fall
   back to a generic coin.
+- **3 withdrawn currencies** kept for older data: `ANG`, `BGN`, and `CUC`. They
+  resolve by code, but their countries resolve to the current currency.
 - **5 digital currencies**: `BTC`, `ETH`, `LTC`, `XRP`, `XMR`.
-- **246 country → currency mappings** (ISO 3166-1 alpha-2 and country name).
+- **246 country → currency mappings** (ISO 3166-1 alpha-2 and country name),
+  plus everyday names such as `"UK"`, `"USA"`, `"Russia"`, and `"Turkey"`.
 
 Need one we don't ship? Register it on a custom instance, or open a
 [missing-currency issue](https://github.com/cwit-ae/currency-icon-map/issues/new/choose).
@@ -453,9 +463,10 @@ Need one we don't ship? Register it on a custom instance, or open a
   [Icon Coverage](#icon-coverage).
 - **Mappings target specific pinned icon-library versions.** If you install a
   much newer or older icon library, an icon name could differ. The maps are
-  validated against the versions in `VALIDATED_VERSIONS`; peer-dependency ranges
-  are deliberately permissive, and the adapters fall back gracefully to the
-  generic icon if a specific name is absent in your installed version.
+  validated against the versions in `VALIDATED_VERSIONS`. The minimum
+  peer-dependency versions are ones that include every icon the adapters use. If
+  your installed version lacks one, the adapters fall back to the generic icon,
+  except with webpack, which reports the missing export as a build error.
 - **This package ships no icon artwork.** It maps to names; the actual icons come
   from your installed icon library.
 

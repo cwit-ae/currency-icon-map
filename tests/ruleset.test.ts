@@ -55,10 +55,17 @@ describe('normalization (accent / case / whitespace)', () => {
 });
 
 describe('documented limitations', () => {
-  it('does not resolve ISO 3166 alpha-3 country codes (alpha-2 only)', () => {
-    const r = getCurrencyIcon('USA');
-    expect(r.matched).toBe(false);
-    expect(r.matchType).toBe('default');
+  it.each(['GBR', 'DEU', 'JPN', 'RUS'])(
+    'does not resolve the ISO 3166 alpha-3 country code %s (alpha-2 only)',
+    (alpha3) => {
+      const r = getCurrencyIcon(alpha3);
+      expect(r.matched).toBe(false);
+      expect(r.matchType).toBe('default');
+    },
+  );
+
+  it('resolves "USA" as an everyday country name, not as an alpha-3 code', () => {
+    expect(getCurrencyIcon('USA')).toMatchObject({ matchType: 'country', currency: { code: 'USD' } });
   });
 
   it('does not resolve a partial country name', () => {

@@ -2,7 +2,11 @@
  * generate-icon-maps.mjs
  *
  * Produces src/data/icons.generated.ts: for every currency, the icon NAME
- * (kebab-case) in each supported library. Resolution per library:
+ * (kebab-case) in each supported library. Also produces
+ * src/adapters/registry/*.generated.ts: the icons each React adapter can
+ * render, referenced statically so bundlers can drop the rest of the library.
+ *
+ * Resolution per library:
  *   1. an explicit, dedicated currency icon if the library ships one;
  *   2. a symbol-group fallback (e.g. any "$" currency → the generic dollar icon);
  *   3. the library's generic coin/banknote icon.
@@ -15,13 +19,14 @@
  * Run:  node scripts/generate-icon-maps.mjs
  */
 import { createRequire } from 'node:module';
-import { writeFileSync, readFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = resolve(__dirname, '..', 'src', 'data');
+const REGISTRY_DIR = resolve(__dirname, '..', 'src', 'adapters', 'registry');
 
 const pascalToKebab = (s) =>
   s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').toLowerCase();
@@ -94,7 +99,7 @@ const TABLER_BY_CODE = {
   BTC: 'currency-bitcoin', ETH: 'currency-ethereum', LTC: 'currency-litecoin', XMR: 'currency-monero',
   XRP: 'currency-xrp', THB: 'currency-baht', BHD: 'currency-bahraini', AFN: 'currency-afghani',
   LYD: 'currency-lyd', AED: 'currency-dirham', MAD: 'currency-dirham', VND: 'currency-dong',
-  AMD: 'currency-dram', ANG: 'currency-florin', AWG: 'currency-florin', HUF: 'currency-forint',
+  AMD: 'currency-dram', ANG: 'currency-florin', XCG: 'currency-florin', AWG: 'currency-florin', HUF: 'currency-forint',
   PYG: 'currency-guarani', UAH: 'currency-hryvnia', IRR: 'currency-iranian-rial', LAK: 'currency-kip',
   CZK: 'currency-krone-czech', DKK: 'currency-krone-danish', SEK: 'currency-krone-swedish',
   GEL: 'currency-lari', RON: 'currency-leu', MDL: 'currency-leu', TRY: 'currency-lira',
@@ -128,7 +133,7 @@ const FA_BY_CODE = {
   LAK: 'kip-sign', GEL: 'lari-sign', LTC: 'litecoin-sign', BTC: 'bitcoin-sign', THB: 'baht-sign',
   BDT: 'bangladeshi-taka-sign', BRL: 'brazilian-real-sign', KZT: 'tenge-sign', KRW: 'won-sign',
   KPW: 'won-sign', IDR: 'rupiah-sign', CRC: 'colon-sign', SVC: 'colon-sign', ANG: 'florin-sign',
-  AWG: 'florin-sign',
+  XCG: 'florin-sign', AWG: 'florin-sign',
 };
 const FA_MANAT = ['AZN', 'TMT'];
 const FA_PESO = ['MXN', 'ARS', 'CLP', 'COP', 'PHP', 'UYU', 'DOP', 'CUP'];
@@ -224,7 +229,70 @@ const out =
   `/** currency code → icon name, per library. */\n` +
   `export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, string>>>> = ${JSON.stringify(maps, null, 2)};\n`;
 
+// --- Adapter registries ---------------------------------------------------
+// Icons are read as static members of the namespace (`Icons.Foo`). Keep it that
+// way: computed keys, destructuring and `'Foo' in Icons` all make at least one
+// major bundler include the whole library.
+//
+// If the installed library lacks an icon, esbuild and Rollup only warn and the
+// adapter falls back to the generic icon, but webpack fails the build. So when
+// a new icon is mapped, raise that library's minimum version in
+// peerDependencies to the first release that has it.
+const kebabToPascal = (s) =>
+  s.split('-').map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('');
+const REGISTRIES = {
+  lucide: {
+    toExport: (p) => p,
+    sets: [['LUCIDE_REGISTRY', 'lucide-react']],
+  },
+  tabler: {
+    toExport: (p) => `Icon${p}`,
+    sets: [['TABLER_REGISTRY', '@tabler/icons-react']],
+  },
+  fontawesome: {
+    toExport: (p) => `fa${p}`,
+    sets: [['FONTAWESOME_REGISTRY', '@fortawesome/free-solid-svg-icons']],
+  },
+  heroicons: {
+    toExport: (p) => `${p}Icon`,
+    sets: [
+      ['HEROICONS_OUTLINE', '@heroicons/react/24/outline'],
+      ['HEROICONS_SOLID', '@heroicons/react/24/solid'],
+      ['HEROICONS_MINI', '@heroicons/react/20/solid'],
+    ],
+  },
+};
+
+const registryFiles = {};
+for (const [lib, { toExport, sets }] of Object.entries(REGISTRIES)) {
+  const names = [...new Set([DEFAULT_ICONS[lib], ...Object.values(maps[lib])])]
+    .map((n) => toExport(kebabToPascal(n)))
+    .sort();
+  let imports = '';
+  let body = '';
+  sets.forEach(([constName, pkg], i) => {
+    const ns = sets.length > 1 ? `Icons${i + 1}` : 'Icons';
+    const missing = names.filter((n) => require(pkg)[n] === undefined);
+    if (missing.length) {
+      console.error(`✗ ${pkg} does not export: ${missing.join(', ')}`);
+      process.exit(1);
+    }
+    imports += `import * as ${ns} from '${pkg}';\n`;
+    body += `\nexport const ${constName} = {\n${names.map((n) => `  ${n}: ${ns}.${n},\n`).join('')}};\n`;
+  });
+  registryFiles[lib] =
+    `/**\n * AUTO-GENERATED by scripts/generate-icon-maps.mjs — DO NOT EDIT BY HAND.\n` +
+    ` *\n * Every icon the ${lib} adapter can render, referenced statically so\n` +
+    ` * bundlers can tree-shake the rest of the library.\n` +
+    ` * Regenerate with: node scripts/generate-icon-maps.mjs\n */\n` +
+    imports + body;
+}
+
 writeFileSync(resolve(DATA_DIR, 'icons.generated.ts'), out);
+mkdirSync(REGISTRY_DIR, { recursive: true });
+for (const [lib, src] of Object.entries(registryFiles)) {
+  writeFileSync(resolve(REGISTRY_DIR, `${lib}.generated.ts`), src);
+}
 
 console.log('✓ Icon maps generated and validated against installed libraries:');
 for (const lib of Object.keys(maps)) {

@@ -13,11 +13,12 @@
  * ```
  */
 import * as React from 'react';
-import * as LucideIcons from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
 import { resolveIconName } from '../index.js';
+import { LUCIDE_REGISTRY } from './registry/lucide.generated.js';
 
-const REGISTRY = LucideIcons as unknown as Record<string, React.ComponentType<LucideProps>>;
+const REGISTRY: Readonly<Record<string, React.ComponentType<LucideProps> | undefined>> =
+  LUCIDE_REGISTRY;
 
 /** The Lucide component name (PascalCase) for a currency query. */
 export function getLucideIconName(currency: string): string {
@@ -27,7 +28,7 @@ export function getLucideIconName(currency: string): string {
 /** The Lucide React component for a currency query (default coin if unmatched). */
 export function getLucideIcon(currency: string): React.ComponentType<LucideProps> {
   const name = getLucideIconName(currency);
-  return REGISTRY[name] ?? LucideIcons.Coins;
+  return REGISTRY[name] ?? LUCIDE_REGISTRY.Coins;
 }
 
 export interface CurrencyIconProps extends LucideProps {

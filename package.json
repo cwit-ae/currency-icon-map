@@ -1,41 +1,71 @@
 {
   "name": "currency-icon-map",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Resolve any currency (ISO 4217 code, symbol, name, or country) to the right icon name for Lucide, Tabler, Font Awesome, and Heroicons — with a guaranteed default fallback. Zero runtime dependencies, fully offline, with optional React adapters.",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
-  "types": "dist/types/index.d.ts",
+  "types": "dist/cjs/index.d.ts",
   "sideEffects": false,
   "exports": {
     ".": {
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js",
-      "types": "./dist/types/index.d.ts"
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
     },
     "./data": {
-      "import": "./dist/esm/data/index.js",
-      "require": "./dist/cjs/data/index.js",
-      "types": "./dist/types/data/index.d.ts"
+      "import": {
+        "types": "./dist/esm/data/index.d.ts",
+        "default": "./dist/esm/data/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/data/index.d.ts",
+        "default": "./dist/cjs/data/index.js"
+      }
     },
     "./lucide": {
-      "import": "./dist/esm/adapters/lucide.js",
-      "require": "./dist/cjs/adapters/lucide.js",
-      "types": "./dist/types/adapters/lucide.d.ts"
+      "import": {
+        "types": "./dist/esm/adapters/lucide.d.ts",
+        "default": "./dist/esm/adapters/lucide.js"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/lucide.d.ts",
+        "default": "./dist/cjs/adapters/lucide.js"
+      }
     },
     "./tabler": {
-      "import": "./dist/esm/adapters/tabler.js",
-      "require": "./dist/cjs/adapters/tabler.js",
-      "types": "./dist/types/adapters/tabler.d.ts"
+      "import": {
+        "types": "./dist/esm/adapters/tabler.d.ts",
+        "default": "./dist/esm/adapters/tabler.js"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/tabler.d.ts",
+        "default": "./dist/cjs/adapters/tabler.js"
+      }
     },
     "./fontawesome": {
-      "import": "./dist/esm/adapters/fontawesome.js",
-      "require": "./dist/cjs/adapters/fontawesome.js",
-      "types": "./dist/types/adapters/fontawesome.d.ts"
+      "import": {
+        "types": "./dist/esm/adapters/fontawesome.d.ts",
+        "default": "./dist/esm/adapters/fontawesome.js"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/fontawesome.d.ts",
+        "default": "./dist/cjs/adapters/fontawesome.js"
+      }
     },
     "./heroicons": {
-      "import": "./dist/esm/adapters/heroicons.js",
-      "require": "./dist/cjs/adapters/heroicons.js",
-      "types": "./dist/types/adapters/heroicons.d.ts"
+      "import": {
+        "types": "./dist/esm/adapters/heroicons.d.ts",
+        "default": "./dist/esm/adapters/heroicons.js"
+      },
+      "require": {
+        "types": "./dist/cjs/adapters/heroicons.d.ts",
+        "default": "./dist/cjs/adapters/heroicons.js"
+      }
     }
   },
   "files": [
@@ -43,7 +73,8 @@
     "NOTICES"
   ],
   "scripts": {
-    "build": "npm run build:esm && npm run build:cjs && npm run build:pkg",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && npm run build:esm && npm run build:cjs && npm run build:pkg",
     "build:esm": "tsc -p tsconfig.esm.json",
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "build:pkg": "node scripts/write-dist-pkgjson.mjs",
@@ -85,9 +116,9 @@
   },
   "peerDependencies": {
     "@fortawesome/fontawesome-svg-core": ">=6.0.0",
-    "@fortawesome/free-solid-svg-icons": ">=6.0.0",
+    "@fortawesome/free-solid-svg-icons": ">=6.2.1",
     "@fortawesome/react-fontawesome": ">=0.2.0",
-    "@heroicons/react": ">=2.0.0",
+    "@heroicons/react": ">=2.0.14",
     "@tabler/icons-react": ">=3.0.0",
     "lucide-react": ">=0.300.0",
     "react": ">=17"
@@ -121,19 +152,19 @@
     "@fortawesome/react-fontawesome": "^3.3.1",
     "@heroicons/react": "^2.2.0",
     "@tabler/icons-react": "^3.44.0",
-    "@types/jest": "^30.0.0",
+    "@types/jest": "^29.5.14",
     "@types/react": "^19.0.0",
     "currency-codes": "^2.2.0",
     "currency-symbol-map": "^5.1.0",
     "i18n-iso-countries": "^7.14.0",
-    "jest": "^30.3.0",
+    "jest": "^29.7.0",
     "lucide-react": "^1.20.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "ts-jest": "^29.1.2",
-    "typescript": "^6.0.3"
+    "typescript": "^5.9.3"
   },
   "overrides": {
-    "js-yaml": "4.2.0"
+    "js-yaml": "4.3.2"
   }
 }

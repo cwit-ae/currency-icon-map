@@ -7,6 +7,7 @@ import {
   CURRENCIES,
   COUNTRY_TO_CURRENCY,
   COUNTRY_NAMES,
+  COUNTRY_ALIASES,
   ICON_MAPS,
   DEFAULT_ICONS,
   VALIDATED_VERSIONS,
@@ -17,6 +18,7 @@ describe('data immutability', () => {
     expect(Object.isFrozen(CURRENCIES)).toBe(true);
     expect(Object.isFrozen(COUNTRY_TO_CURRENCY)).toBe(true);
     expect(Object.isFrozen(COUNTRY_NAMES)).toBe(true);
+    expect(Object.isFrozen(COUNTRY_ALIASES)).toBe(true);
     expect(Object.isFrozen(ICON_MAPS)).toBe(true);
     expect(Object.isFrozen(DEFAULT_ICONS)).toBe(true);
     expect(Object.isFrozen(VALIDATED_VERSIONS)).toBe(true);

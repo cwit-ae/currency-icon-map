@@ -13,10 +13,12 @@
  * ```
  */
 import * as React from 'react';
-import * as Outline from '@heroicons/react/24/outline';
-import * as Solid from '@heroicons/react/24/solid';
-import * as SolidMini from '@heroicons/react/20/solid';
 import { resolveIconName } from '../index.js';
+import {
+  HEROICONS_OUTLINE,
+  HEROICONS_SOLID,
+  HEROICONS_MINI,
+} from './registry/heroicons.generated.js';
 
 /** Heroicons render variant. */
 export type HeroVariant = 'outline' | 'solid' | 'mini';
@@ -24,9 +26,9 @@ export type HeroVariant = 'outline' | 'solid' | 'mini';
 type HeroComponent = React.ComponentType<React.SVGProps<SVGSVGElement> & { title?: string }>;
 
 const SETS: Record<HeroVariant, Record<string, HeroComponent>> = {
-  outline: Outline as unknown as Record<string, HeroComponent>,
-  solid: Solid as unknown as Record<string, HeroComponent>,
-  mini: SolidMini as unknown as Record<string, HeroComponent>,
+  outline: HEROICONS_OUTLINE as Record<string, HeroComponent>,
+  solid: HEROICONS_SOLID as Record<string, HeroComponent>,
+  mini: HEROICONS_MINI as Record<string, HeroComponent>,
 };
 
 /** The Heroicons component name (e.g. "CurrencyDollarIcon") for a query. */

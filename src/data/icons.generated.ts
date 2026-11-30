@@ -4,8 +4,8 @@
  * Per-library currency → icon name (kebab-case) maps. Every name is
  * validated at generation time against the installed icon library.
  *
- * Validated against: lucide-react@1.20.0, @tabler/icons-react@3.44.0,
- * @fortawesome/free-solid-svg-icons@7.2.0, @heroicons/react@2.2.0.
+ * Validated against: lucide-react@1.54.0, @tabler/icons-react@3.49.0,
+ * @fortawesome/free-solid-svg-icons@7.3.1, @heroicons/react@2.2.0.
  * Regenerate with: node scripts/generate-icon-maps.mjs
  */
 
@@ -13,9 +13,9 @@ import type { IconLibrary, IconNames } from '../types.js';
 
 /** Icon library versions these maps were validated against. */
 export const VALIDATED_VERSIONS: Readonly<Record<IconLibrary, string>> = {
-  "lucide": "1.20.0",
-  "tabler": "3.44.0",
-  "fontawesome": "7.2.0",
+  "lucide": "1.54.0",
+  "tabler": "3.49.0",
+  "fontawesome": "7.3.1",
   "heroicons": "2.2.0"
 };
 
@@ -188,6 +188,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "VND": "coins",
     "VUV": "coins",
     "WST": "dollar-sign",
+    "XAD": "coins",
     "XAF": "coins",
     "XAG": "coins",
     "XAU": "coins",
@@ -196,6 +197,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "XBC": "coins",
     "XBD": "coins",
     "XCD": "dollar-sign",
+    "XCG": "coins",
     "XDR": "coins",
     "XOF": "coins",
     "XPD": "coins",
@@ -374,6 +376,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "VND": "currency-dong",
     "VUV": "coin",
     "WST": "currency-dollar",
+    "XAD": "coin",
     "XAF": "coin",
     "XAG": "coin",
     "XAU": "coin",
@@ -382,6 +385,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "XBC": "coin",
     "XBD": "coin",
     "XCD": "currency-dollar",
+    "XCG": "currency-florin",
     "XDR": "coin",
     "XOF": "coin",
     "XPD": "coin",
@@ -560,6 +564,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "VND": "dong-sign",
     "VUV": "coins",
     "WST": "dollar-sign",
+    "XAD": "coins",
     "XAF": "franc-sign",
     "XAG": "coins",
     "XAU": "coins",
@@ -568,6 +573,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "XBC": "coins",
     "XBD": "coins",
     "XCD": "dollar-sign",
+    "XCG": "florin-sign",
     "XDR": "coins",
     "XOF": "franc-sign",
     "XPD": "coins",
@@ -746,6 +752,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "VND": "banknotes",
     "VUV": "banknotes",
     "WST": "currency-dollar",
+    "XAD": "banknotes",
     "XAF": "banknotes",
     "XAG": "banknotes",
     "XAU": "banknotes",
@@ -754,6 +761,7 @@ export const ICON_MAPS: Readonly<Record<IconLibrary, Readonly<Record<string, str
     "XBC": "banknotes",
     "XBD": "banknotes",
     "XCD": "currency-dollar",
+    "XCG": "banknotes",
     "XDR": "banknotes",
     "XOF": "banknotes",
     "XPD": "banknotes",

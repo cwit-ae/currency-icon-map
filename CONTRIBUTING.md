@@ -115,6 +115,7 @@ The dataset that ships with this package is **generated**, not hand-maintained. 
 - `src/data/currencies.generated.ts`
 - `src/data/countries.generated.ts`
 - `src/data/icons.generated.ts`
+- `src/adapters/registry/*.generated.ts` (the icons each React adapter can render)
 
 are produced by the scripts in [`scripts/`](./scripts) and are committed source. **Do not edit any `*.generated.ts` file by hand** — your change would be silently overwritten the next time the generators run. Instead, edit the generator and regenerate, then commit the regenerated output alongside your script change.
 
@@ -131,7 +132,7 @@ To add or fix a mapping:
 1. Edit the rule sets in [`scripts/generate-icon-maps.mjs`](./scripts/generate-icon-maps.mjs).
 2. Regenerate: `node scripts/generate-icon-maps.mjs`.
 3. Run the suite: `npm test`.
-4. Commit the regenerated `src/data/icons.generated.ts` together with your script change.
+4. Commit the regenerated `src/data/icons.generated.ts` and `src/adapters/registry/*.generated.ts` together with your script change.
 
 The generator validates **every** produced name against the icon names actually exported by the installed, pinned library — a typo, or a name the library renamed or removed, aborts generation. The shipped icon-name-validity tests re-assert the same property, so `npm test` will fail if any mapped name does not exist in the pinned library. This is what makes the "mapped to a real icon" guarantee real; please do not weaken it.
 

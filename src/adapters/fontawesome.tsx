@@ -16,11 +16,11 @@
  */
 import * as React from 'react';
 import { FontAwesomeIcon, type FontAwesomeIconProps } from '@fortawesome/react-fontawesome';
-import * as SolidIcons from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { resolveIconName } from '../index.js';
+import { FONTAWESOME_REGISTRY } from './registry/fontawesome.generated.js';
 
-const REGISTRY = SolidIcons as unknown as Record<string, IconDefinition>;
+const REGISTRY: Readonly<Record<string, IconDefinition | undefined>> = FONTAWESOME_REGISTRY;
 
 /** The Font Awesome export name (e.g. "faDollarSign") for a currency query. */
 export function getFontAwesomeIconName(currency: string): string {
@@ -30,7 +30,7 @@ export function getFontAwesomeIconName(currency: string): string {
 /** The Font Awesome icon definition for a currency query (default coins if unmatched). */
 export function getFontAwesomeIconDefinition(currency: string): IconDefinition {
   const name = getFontAwesomeIconName(currency);
-  return REGISTRY[name] ?? SolidIcons.faCoins;
+  return REGISTRY[name] ?? FONTAWESOME_REGISTRY.faCoins;
 }
 
 export interface CurrencyIconProps extends Omit<FontAwesomeIconProps, 'icon'> {
