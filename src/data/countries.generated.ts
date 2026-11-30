@@ -12,8 +12,8 @@ export const COUNTRY_TO_CURRENCY: Readonly<Record<string, string>> = {
   "AF": "AFN",
   "AL": "ALL",
   "AM": "AMD",
-  "CW": "ANG",
-  "SX": "ANG",
+  "CW": "XCG",
+  "SX": "XCG",
   "AO": "AOA",
   "AR": "ARS",
   "AU": "AUD",
@@ -29,7 +29,7 @@ export const COUNTRY_TO_CURRENCY: Readonly<Record<string, string>> = {
   "BA": "BAM",
   "BB": "BBD",
   "BD": "BDT",
-  "BG": "BGN",
+  "BG": "EUR",
   "BH": "BHD",
   "BI": "BIF",
   "BM": "BMD",
@@ -43,13 +43,13 @@ export const COUNTRY_TO_CURRENCY: Readonly<Record<string, string>> = {
   "BZ": "BZD",
   "CA": "CAD",
   "CD": "CDF",
-  "CH": "CHE",
+  "CH": "CHF",
   "LI": "CHF",
-  "CL": "CLF",
+  "CL": "CLP",
   "CN": "CNY",
   "CO": "COP",
   "CR": "CRC",
-  "CU": "CUC",
+  "CU": "CUP",
   "CV": "CVE",
   "CZ": "CZK",
   "DJ": "DJF",
@@ -189,7 +189,7 @@ export const COUNTRY_TO_CURRENCY: Readonly<Record<string, string>> = {
   "SR": "SRD",
   "SS": "SSP",
   "ST": "STN",
-  "SV": "SVC",
+  "SV": "USD",
   "SY": "SYP",
   "SZ": "SZL",
   "TH": "THB",
@@ -219,9 +219,9 @@ export const COUNTRY_TO_CURRENCY: Readonly<Record<string, string>> = {
   "US": "USD",
   "VG": "USD",
   "VI": "USD",
-  "UY": "UYI",
+  "UY": "UYU",
   "UZ": "UZS",
-  "VE": "VED",
+  "VE": "VES",
   "VN": "VND",
   "VU": "VUV",
   "WS": "WST",
@@ -503,4 +503,100 @@ export const COUNTRY_NAMES: Readonly<Record<string, string>> = {
   "ZA": "South Africa",
   "ZM": "Zambia",
   "ZW": "Zimbabwe"
+};
+
+/** Other names for a country, e.g. "UK" for GB. Excludes names shared by several countries. */
+export const COUNTRY_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "AE": [
+    "UAE"
+  ],
+  "SX": [
+    "Sint Maarten"
+  ],
+  "BN": [
+    "Brunei"
+  ],
+  "CN": [
+    "China"
+  ],
+  "CZ": [
+    "Czechia"
+  ],
+  "VA": [
+    "Vatican",
+    "Vatican City"
+  ],
+  "NL": [
+    "The Netherlands",
+    "Netherlands (Kingdom of the)"
+  ],
+  "MF": [
+    "Saint Martin"
+  ],
+  "GB": [
+    "UK",
+    "Great Britain"
+  ],
+  "GM": [
+    "The Gambia",
+    "Gambia"
+  ],
+  "IR": [
+    "Iran"
+  ],
+  "KR": [
+    "Korea, Republic of",
+    "Republic of Korea"
+  ],
+  "LA": [
+    "Laos"
+  ],
+  "MD": [
+    "Moldova"
+  ],
+  "MK": [
+    "North Macedonia"
+  ],
+  "MM": [
+    "Burma"
+  ],
+  "MO": [
+    "Macau"
+  ],
+  "PN": [
+    "Pitcairn Islands"
+  ],
+  "RU": [
+    "Russia"
+  ],
+  "SY": [
+    "Syria"
+  ],
+  "SZ": [
+    "Swaziland"
+  ],
+  "TR": [
+    "Turkey"
+  ],
+  "TW": [
+    "Taiwan"
+  ],
+  "TZ": [
+    "Tanzania"
+  ],
+  "FM": [
+    "Micronesia"
+  ],
+  "TL": [
+    "East Timor"
+  ],
+  "US": [
+    "United States",
+    "USA",
+    "U.S.A.",
+    "U.S."
+  ],
+  "CI": [
+    "Ivory Coast"
+  ]
 };

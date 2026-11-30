@@ -5,8 +5,11 @@
  * resolves the emitted files with the correct module system regardless of the
  * root package's "type":
  *
- *   dist/esm/package.json → { "type": "module" }      (ESNext output)
- *   dist/cjs/package.json → { "type": "commonjs" }    (CommonJS output)
+ *   dist/esm/package.json → { "type": "module", "sideEffects": false }
+ *   dist/cjs/package.json → { "type": "commonjs", "sideEffects": false }
+ *
+ * "sideEffects" has to be repeated here: bundlers read it from the nearest
+ * package.json, so these files would otherwise hide the root's setting.
  *
  * Without these, Node treats dist/esm/*.js as CommonJS (the root has no
  * "type": "module"), which breaks native `import "currency-icon-map"` on
@@ -20,8 +23,8 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(__dirname, '..', 'dist');
 
 const targets = [
-  ['esm', '{\n  "type": "module"\n}\n'],
-  ['cjs', '{\n  "type": "commonjs"\n}\n'],
+  ['esm', '{\n  "type": "module",\n  "sideEffects": false\n}\n'],
+  ['cjs', '{\n  "type": "commonjs",\n  "sideEffects": false\n}\n'],
 ];
 
 for (const [dir, contents] of targets) {

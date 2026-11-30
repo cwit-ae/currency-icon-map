@@ -12,11 +12,11 @@
  * ```
  */
 import * as React from 'react';
-import * as TablerIcons from '@tabler/icons-react';
 import type { Icon, IconProps } from '@tabler/icons-react';
 import { resolveIconName } from '../index.js';
+import { TABLER_REGISTRY } from './registry/tabler.generated.js';
 
-const REGISTRY = TablerIcons as unknown as Record<string, Icon>;
+const REGISTRY: Readonly<Record<string, Icon | undefined>> = TABLER_REGISTRY;
 
 /** The Tabler component name (e.g. "IconCurrencyDollar") for a currency query. */
 export function getTablerIconName(currency: string): string {
@@ -26,7 +26,7 @@ export function getTablerIconName(currency: string): string {
 /** The Tabler React component for a currency query (default coin if unmatched). */
 export function getTablerIcon(currency: string): Icon {
   const name = getTablerIconName(currency);
-  return REGISTRY[name] ?? TablerIcons.IconCoins;
+  return REGISTRY[name] ?? TABLER_REGISTRY.IconCoins;
 }
 
 export interface CurrencyIconProps extends IconProps {

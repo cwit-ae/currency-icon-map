@@ -8,7 +8,7 @@
  * shared instances is safe.
  */
 import { CURRENCIES as RAW_CURRENCIES } from './currencies.generated.js';
-import { COUNTRY_TO_CURRENCY as RAW_COUNTRY_TO_CURRENCY, COUNTRY_NAMES as RAW_COUNTRY_NAMES } from './countries.generated.js';
+import { COUNTRY_TO_CURRENCY as RAW_COUNTRY_TO_CURRENCY, COUNTRY_NAMES as RAW_COUNTRY_NAMES, COUNTRY_ALIASES as RAW_COUNTRY_ALIASES } from './countries.generated.js';
 import { ICON_MAPS as RAW_ICON_MAPS, DEFAULT_ICONS as RAW_DEFAULT_ICONS, VALIDATED_VERSIONS as RAW_VALIDATED_VERSIONS } from './icons.generated.js';
 
 function deepFreeze<T>(value: T): T {
@@ -24,6 +24,7 @@ function deepFreeze<T>(value: T): T {
 export const CURRENCIES = deepFreeze(RAW_CURRENCIES);
 export const COUNTRY_TO_CURRENCY = deepFreeze(RAW_COUNTRY_TO_CURRENCY);
 export const COUNTRY_NAMES = deepFreeze(RAW_COUNTRY_NAMES);
+export const COUNTRY_ALIASES = deepFreeze(RAW_COUNTRY_ALIASES);
 export const ICON_MAPS = deepFreeze(RAW_ICON_MAPS);
 export const DEFAULT_ICONS = deepFreeze(RAW_DEFAULT_ICONS);
 export const VALIDATED_VERSIONS = deepFreeze(RAW_VALIDATED_VERSIONS);

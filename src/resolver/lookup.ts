@@ -8,11 +8,11 @@
  *   4. ISO 3166-1 alpha-2       ("US", "jp")
  *   5. Currency name            ("us dollar", "euro")
  *   6. Alias / nickname         ("buck", "quid")
- *   7. Country name             ("united states", "japan")
+ *   7. Country name or alias    ("japan", "uk")
  * Nothing matched → the configured default icons.
  */
 import type { Currency, IconLibrary, IconNames, MatchType } from '../types.js';
-import { ICON_MAPS, DEFAULT_ICONS, COUNTRY_TO_CURRENCY, COUNTRY_NAMES } from '../data/index.js';
+import { ICON_MAPS, DEFAULT_ICONS, COUNTRY_TO_CURRENCY, COUNTRY_NAMES, COUNTRY_ALIASES } from '../data/index.js';
 import { normalizeName, normalizeCode } from './normalize.js';
 
 const LIBRARIES: readonly IconLibrary[] = ['lucide', 'tabler', 'fontawesome', 'heroicons'];
@@ -25,6 +25,16 @@ const PRIMARY_FOR_SYMBOL: Record<string, string> = {
   '₩': 'KRW', '₺': 'TRY', '₫': 'VND', '฿': 'THB', '₴': 'UAH', '₦': 'NGN',
   '₱': 'PHP', '₪': 'ILS', '₡': 'CRC', '₲': 'PYG', '₸': 'KZT', '₭': 'LAK',
   '₮': 'MNT', '₾': 'GEL', '₵': 'GHS', 'R$': 'BRL', '₿': 'BTC',
+};
+
+// For names shared by several currencies, the one that should win.
+const PRIMARY_FOR_NAME: Record<string, string> = {
+  'bolivar soberano': 'VES', // also VED's name
+};
+
+// For numeric codes ISO 4217 has reused, the currency that has them now.
+const PRIMARY_FOR_NUMERIC: Record<string, string> = {
+  '532': 'XCG', // previously ANG
 };
 
 export interface ResolverContext {
@@ -93,13 +103,20 @@ export function buildContext(
     if (cur) bySymbol.set(symbol, cur);
   }
 
+  for (const [numeric, code] of Object.entries(PRIMARY_FOR_NUMERIC)) {
+    const cur = byCode.get(code);
+    if (cur?.numeric === numeric) byNumeric.set(numeric, cur);
+  }
+
   for (const c of currencies) {
     if (c.symbol && c.symbol !== c.code && !bySymbol.has(c.symbol)) {
       bySymbol.set(c.symbol, c);
     }
     if (c.numeric && !byNumeric.has(c.numeric)) byNumeric.set(c.numeric, c);
     const name = normalizeName(c.name);
-    if (name && !byName.has(name)) byName.set(name, c);
+    const primary = byCode.get(PRIMARY_FOR_NAME[name] ?? '');
+    const owner = primary && normalizeName(primary.name) === name ? primary : c;
+    if (name && !byName.has(name)) byName.set(name, owner);
     for (const alias of c.aliases) {
       const a = normalizeName(alias);
       if (a && !byAlias.has(a)) byAlias.set(a, c);
@@ -115,6 +132,15 @@ export function buildContext(
     const countryName = COUNTRY_NAMES[alpha2];
     if (countryName) {
       const n = normalizeName(countryName);
+      if (n && !byCountryName.has(n)) byCountryName.set(n, cur);
+    }
+  }
+  // Aliases go in after every main name so they can't replace one.
+  for (const [alpha2, aliases] of Object.entries(COUNTRY_ALIASES)) {
+    const cur = byCode.get(COUNTRY_TO_CURRENCY[alpha2]);
+    if (!cur) continue;
+    for (const alias of aliases) {
+      const n = normalizeName(alias);
       if (n && !byCountryName.has(n)) byCountryName.set(n, cur);
     }
   }

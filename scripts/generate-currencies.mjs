@@ -105,7 +105,7 @@ const ALIASES = {
   GBP: ['pound', 'pound sterling', 'sterling', 'quid', 'british pound'],
   JPY: ['yen', 'japanese yen'],
   CNY: ['yuan', 'renminbi', 'rmb', 'chinese yuan'],
-  INR: ['rupee', 'indian rupee', 'rs'],
+  INR: ['rupee', 'indian rupee'],
   CHF: ['swiss franc', 'franc'],
   RUB: ['ruble', 'rouble', 'russian ruble'],
   KRW: ['won', 'korean won', 'south korean won'],
@@ -158,15 +158,66 @@ const CRYPTO = [
   { code: 'XMR', numeric: '', name: 'Monero', symbol: 'ɱ', minorUnits: 12, countries: [], aliases: ['monero', 'xmr'], crypto: true },
 ];
 
+// --- Currencies missing from currency-codes -------------------------------
+// Active ISO 4217 entries the installed currency-codes release does not have.
+const EXTRA_CURRENCIES = {
+  XAD: { code: 'XAD', number: '396', currency: 'Arab Accounting Dinar', digits: 2, countries: [] },
+  // Replaced ANG in Curaçao and Sint Maarten in 2025.
+  XCG: { code: 'XCG', number: '532', currency: 'Caribbean Guilder', digits: 2, countries: [], symbol: 'Cg' },
+};
+
+// --- Country overrides ----------------------------------------------------
+// Memberships newer than the installed currency-codes release.
+const EXTRA_COUNTRIES = {
+  EUR: ['BG'], // Bulgaria adopted the euro on 2026-01-01.
+  XCG: ['CW', 'SX'],
+};
+
+// Several ISO 4217 codes can list the same country. Without an override the
+// alphabetically-first one wins, which picks fund codes (CHE, CLF, UYI) or
+// superseded currencies over the one in everyday use.
+const PRIMARY_FOR_COUNTRY = {
+  BG: 'EUR', // not BGN (replaced by the euro)
+  CH: 'CHF', // not CHE (WIR Euro)
+  CL: 'CLP', // not CLF (Unidad de Fomento)
+  CU: 'CUP', // not CUC (withdrawn in 2021)
+  CW: 'XCG', // not ANG (replaced in 2025)
+  SV: 'USD', // not SVC (the US dollar replaced it in circulation)
+  SX: 'XCG', // not ANG (replaced in 2025)
+  UY: 'UYU', // not UYI (indexed units)
+  VE: 'VES', // not VED
+};
+
+// Everyday or former country names i18n-iso-countries does not list.
+const EXTRA_COUNTRY_ALIASES = {
+  BN: ['Brunei'],
+  CV: ['Cape Verde'],
+  FM: ['Micronesia'],
+  KP: ['North Korea'],
+  LA: ['Laos'],
+  MD: ['Moldova'],
+  MF: ['Saint Martin'],
+  MM: ['Burma'],
+  MO: ['Macau'],
+  SX: ['Sint Maarten'],
+  SY: ['Syria'],
+  SZ: ['Swaziland'],
+  TL: ['East Timor'],
+  VA: ['Vatican', 'Vatican City'],
+};
+
 // --- Build currency records ---------------------------------------------
 const records = [];
-for (const code of cc.codes().sort()) {
-  const entry = cc.code(code);
+for (const code of [...new Set([...cc.codes(), ...Object.keys(EXTRA_CURRENCIES)])].sort()) {
+  const entry = cc.code(code) ?? EXTRA_CURRENCIES[code];
   if (!entry) continue;
-  const symbol = getSymbol(code);
+  const symbol = getSymbol(code) ?? EXTRA_CURRENCIES[code]?.symbol;
   const alpha2 = (entry.countries || [])
     .map(toAlpha2)
     .filter((c) => c !== null);
+  for (const extra of EXTRA_COUNTRIES[code] ?? []) {
+    if (!alpha2.includes(extra)) alpha2.push(extra);
+  }
   records.push({
     code: entry.code,
     numeric: String(entry.number ?? ''),
@@ -184,18 +235,49 @@ for (const code of cc.codes().sort()) {
 for (const c of CRYPTO) records.push(c);
 
 // --- Build country index (alpha-2 → currency code) ----------------------
-// First ISO currency that lists a country wins as that country's "primary"
-// currency (currency-codes orders sensibly; USD-using territories already
-// have their own entries where applicable).
+// PRIMARY_FOR_COUNTRY decides where it has an entry; otherwise the first ISO
+// currency that lists a country is its "primary" currency.
 const countryToCurrency = {};
 const countryNames = {};
+for (const [a2, code] of Object.entries(PRIMARY_FOR_COUNTRY)) {
+  if (!records.find((r) => r.code === code)?.countries.includes(a2)) {
+    throw new Error(`PRIMARY_FOR_COUNTRY: ${code} does not list ${a2}`);
+  }
+}
 for (const rec of records) {
   for (const a2 of rec.countries) {
-    if (!countryToCurrency[a2]) countryToCurrency[a2] = rec.code;
+    if (!countryToCurrency[a2]) countryToCurrency[a2] = PRIMARY_FOR_COUNTRY[a2] ?? rec.code;
   }
 }
 for (const a2 of Object.keys(countryToCurrency)) {
   countryNames[a2] = isoCountries.getName(a2, 'en') || a2;
+}
+
+// --- Build country aliases (alternative names per alpha-2) --------------
+// Names shared by several countries (e.g. "Congo") are ambiguous and skipped.
+const foldName = (s) =>
+  s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const allNames = isoCountries.getNames('en', { select: 'all' });
+const nameOwners = new Map();
+const candidates = {};
+for (const a2 of Object.keys(countryToCurrency)) {
+  candidates[a2] = [...[allNames[a2] ?? []].flat(), ...(EXTRA_COUNTRY_ALIASES[a2] ?? [])];
+  for (const n of [countryNames[a2], ...candidates[a2]]) {
+    const key = foldName(n);
+    nameOwners.set(key, (nameOwners.get(key) ?? new Set()).add(a2));
+  }
+}
+const countryAliases = {};
+for (const [a2, names] of Object.entries(candidates)) {
+  // Skip the main name, repeats, and the alpha-2 code itself ("US").
+  const seen = new Set([foldName(countryNames[a2]), a2.toLowerCase()]);
+  const aliases = names.filter((n) => {
+    const key = foldName(n);
+    if (seen.has(key) || nameOwners.get(key).size > 1) return false;
+    seen.add(key);
+    return true;
+  });
+  if (aliases.length) countryAliases[a2] = aliases;
 }
 
 // --- Emit TypeScript -----------------------------------------------------
@@ -212,7 +294,9 @@ const currenciesTs =
 const countriesTs =
   header('country (ISO 3166-1 alpha-2) → primary ISO 4217 currency code.') +
   `export const COUNTRY_TO_CURRENCY: Readonly<Record<string, string>> = ${JSON.stringify(countryToCurrency, null, 2)};\n\n` +
-  `export const COUNTRY_NAMES: Readonly<Record<string, string>> = ${JSON.stringify(countryNames, null, 2)};\n`;
+  `export const COUNTRY_NAMES: Readonly<Record<string, string>> = ${JSON.stringify(countryNames, null, 2)};\n\n` +
+  `/** Other names for a country, e.g. "UK" for GB. Excludes names shared by several countries. */\n` +
+  `export const COUNTRY_ALIASES: Readonly<Record<string, readonly string[]>> = ${JSON.stringify(countryAliases, null, 2)};\n`;
 
 writeFileSync(resolve(OUT_DIR, 'currencies.generated.ts'), currenciesTs);
 writeFileSync(resolve(OUT_DIR, 'countries.generated.ts'), countriesTs);

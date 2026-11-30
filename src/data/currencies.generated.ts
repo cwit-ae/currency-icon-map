@@ -678,7 +678,8 @@ export const CURRENCIES: readonly Currency[] = [
       "SM",
       "SK",
       "SI",
-      "ES"
+      "ES",
+      "BG"
     ],
     "aliases": [
       "euro",
@@ -917,8 +918,7 @@ export const CURRENCIES: readonly Currency[] = [
     ],
     "aliases": [
       "rupee",
-      "indian rupee",
-      "rs"
+      "indian rupee"
     ],
     "crypto": false
   },
@@ -2125,6 +2125,16 @@ export const CURRENCIES: readonly Currency[] = [
     "crypto": false
   },
   {
+    "code": "XAD",
+    "numeric": "396",
+    "name": "Arab Accounting Dinar",
+    "symbol": "XAD",
+    "minorUnits": 2,
+    "countries": [],
+    "aliases": [],
+    "crypto": false
+  },
+  {
     "code": "XAF",
     "numeric": "950",
     "name": "CFA Franc BEAC",
@@ -2216,6 +2226,19 @@ export const CURRENCIES: readonly Currency[] = [
       "KN",
       "LC",
       "VC"
+    ],
+    "aliases": [],
+    "crypto": false
+  },
+  {
+    "code": "XCG",
+    "numeric": "532",
+    "name": "Caribbean Guilder",
+    "symbol": "Cg",
+    "minorUnits": 2,
+    "countries": [
+      "CW",
+      "SX"
     ],
     "aliases": [],
     "crypto": false
